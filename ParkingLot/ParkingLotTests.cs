@@ -1,4 +1,5 @@
 ﻿using AwesomeAssertions;
+using static ParkingLot.ParkingResult;
 
 namespace ParkingLot;
 
@@ -14,7 +15,7 @@ public class ParkingLotTests
     {
         var parkingLot = new ParkingLot(0);
         var result = parkingLot.Park();
-        result.Should().Be("No capacity");
+        result.Should().Be(NoCapacity);
     }
 
     [Test]
@@ -22,6 +23,6 @@ public class ParkingLotTests
     {
         var parkingLot = new ParkingLot(1);
         var result = parkingLot.Park();
-        result.Should().Be("Ticket");
+        result.Should().Be(Ticket);
     }
 }
