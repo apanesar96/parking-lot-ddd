@@ -11,7 +11,7 @@ public class ParkingLotTests
     [Test]
     public void GivenAParkingLotWithNoCapacity_ReturnsNoCapacity()
     {
-        var parkingLot = new ParkingLot(0);
+        var parkingLot = new ParkingLot([]);
         var result = parkingLot.Park();
         result.Should().Be(new ParkingOutcome.ParkingLotFull());
     }
@@ -19,7 +19,7 @@ public class ParkingLotTests
     [Test]
     public void GivenAParkingLotWithOneCapacity_ReturnsTicket()
     {
-        var parkingLot = new ParkingLot(1);
+        var parkingLot = new ParkingLot([new ParkingSpaceId(Guid.NewGuid())]);
         var result = parkingLot.Park();
         result.Should().BeOfType<ParkingOutcome.TicketIssued>();
     }
@@ -27,7 +27,7 @@ public class ParkingLotTests
     [Test]
     public void GivenAParkingLotWithOneCapacity_WhenParkIsCalledTwice_ReturnsNoCapacity()
     {
-        var parkingLot = new ParkingLot(1);
+        var parkingLot = new ParkingLot([new ParkingSpaceId(Guid.NewGuid())]);
         
         parkingLot.Park();
         var result = parkingLot.Park();
@@ -39,7 +39,7 @@ public class ParkingLotTests
     public void GivenAParkingLotWithOneCapacity_WhenParkReturnsTicket_ItHasTheAssociatedParkingSpace()
     {
         var spaceId = new ParkingSpaceId(Guid.NewGuid());
-        var parkingLot = new ParkingLot(1, spaceId, new ParkingSpaceId(Guid.Empty));
+        var parkingLot = new ParkingLot([spaceId]);
         
         var result = parkingLot.Park();
 
@@ -51,7 +51,7 @@ public class ParkingLotTests
     {
         var spaceIdOne = new ParkingSpaceId(Guid.NewGuid());
         var spaceIdTwo = new ParkingSpaceId(Guid.NewGuid());
-        var parkingLot = new ParkingLot(2, spaceIdOne, spaceIdTwo);
+        var parkingLot = new ParkingLot([spaceIdOne, spaceIdTwo]);
 
         var first = parkingLot.Park().Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;
         var second = parkingLot.Park().Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;

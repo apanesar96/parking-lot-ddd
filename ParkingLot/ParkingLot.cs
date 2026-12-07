@@ -1,23 +1,15 @@
 namespace ParkingLot;
 
-public class ParkingLot(int capacity)
+public class ParkingLot
 {
-    private int _availableSpaces = capacity;
-    private ParkingSpaceId? _firstSpaceId;
-    private ParkingSpaceId? _secondSpaceId;
-    private readonly Dictionary<ParkingSpaceId, ParkingStatus> _parkingSpaceLookup = new();
+    private readonly Dictionary<ParkingSpaceId, ParkingStatus> _parkingSpaceLookup;
 
-    public ParkingLot(int capacity, ParkingSpaceId spaceId, ParkingSpaceId spaceIdTwo) : this(capacity)
-    {
-        _firstSpaceId = spaceId;
-        _secondSpaceId = spaceIdTwo;
-        var spaceIds = new List<ParkingSpaceId>() { spaceId, spaceIdTwo };
+    public ParkingLot(List<ParkingSpaceId> spaceIds) => 
         _parkingSpaceLookup = spaceIds.ToDictionary(k => k, v => ParkingStatus.Free);
-    }
 
     public ParkingOutcome Park()
     {
-        if (_availableSpaces == 0)
+        if (_parkingSpaceLookup.All(x => x.Value == ParkingStatus.Occupied))
         {
             return new ParkingOutcome.ParkingLotFull();
         }
@@ -25,7 +17,6 @@ public class ParkingLot(int capacity)
             .FirstOrDefault(x => x.Value == ParkingStatus.Free)
             .Key;
 
-        _availableSpaces -= 1;
         if (spaceId is not null)
         {
             _parkingSpaceLookup[spaceId] = ParkingStatus.Occupied;
