@@ -12,38 +12,38 @@ public class ParkingLotTests
     public void GivenAParkingLotWithNoCapacity_ReturnsNoCapacity()
     {
         var parkingLot = new ParkingLot([]);
-        var result = parkingLot.Park();
-        result.Should().Be(new ParkingOutcome.ParkingLotFull());
+        var result = parkingLot.Park(VehicleType.Car);
+        result.Should().Be(new ParkingOutcome.NotCompatible());
     }
 
     [Test]
     public void GivenAParkingLotWithOneCapacity_ReturnsTicket()
     {
-        var parkingLot = new ParkingLot([new ParkingSpaceId(Guid.NewGuid())]);
-        var result = parkingLot.Park();
+        var parkingLot = new ParkingLot([new ParkingSpace(new ParkingSpaceId(Guid.NewGuid()), VehicleType.Car)]);
+        var result = parkingLot.Park(VehicleType.Car);
         result.Should().BeOfType<ParkingOutcome.TicketIssued>();
     }
 
     [Test]
     public void GivenAParkingLotWithOneCapacity_WhenParkIsCalledTwice_ReturnsNoCapacity()
     {
-        var parkingLot = new ParkingLot([new ParkingSpaceId(Guid.NewGuid())]);
+        var parkingLot = new ParkingLot([new ParkingSpace(new ParkingSpaceId(Guid.NewGuid()), VehicleType.Car)]);
         
-        parkingLot.Park();
-        var result = parkingLot.Park();
+        parkingLot.Park(VehicleType.Car);
+        var result = parkingLot.Park(VehicleType.Car);
         
-        result.Should().Be(new ParkingOutcome.ParkingLotFull());
+        result.Should().Be(new ParkingOutcome.NotCompatible());
     }
 
     [Test]
     public void GivenAParkingLotWithOneCapacity_WhenParkReturnsTicket_ItHasTheAssociatedParkingSpace()
     {
         var spaceId = new ParkingSpaceId(Guid.NewGuid());
-        var parkingLot = new ParkingLot([spaceId]);
+        var parkingLot = new ParkingLot([new ParkingSpace(spaceId,  VehicleType.Car)]);
         
-        var result = parkingLot.Park();
+        var result = parkingLot.Park(VehicleType.Car);
 
-        result.Should().Be(new ParkingOutcome.TicketIssued(new Ticket(spaceId)));
+        result.Should().Be(new ParkingOutcome.TicketIssued(new Ticket(spaceId)));       
     }
 
     [Test]
@@ -51,13 +51,31 @@ public class ParkingLotTests
     {
         var spaceIdOne = new ParkingSpaceId(Guid.NewGuid());
         var spaceIdTwo = new ParkingSpaceId(Guid.NewGuid());
-        var parkingLot = new ParkingLot([spaceIdOne, spaceIdTwo]);
+        var parkingLot = new ParkingLot([new ParkingSpace(spaceIdOne, VehicleType.Car), new ParkingSpace(spaceIdTwo, VehicleType.Car)]);
 
-        var first = parkingLot.Park().Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;
-        var second = parkingLot.Park().Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;
+        var first = parkingLot.Park(VehicleType.Car).Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;
+        var second = parkingLot.Park(VehicleType.Car).Should().BeOfType<ParkingOutcome.TicketIssued>().Subject;
 
         first.Ticket.SpaceId.Should().Be(spaceIdOne);
         second.Ticket.SpaceId.Should().Be(spaceIdTwo);
     }
-    
+
+    [Test]
+    public void GivenAVehicleTypeOfTruck_WhenAParkingSpaceIsAssignedADifferentVehicleType_ParkingLotIFull()
+    {
+        var car = VehicleType.Car;
+        var parkingSpace = new ParkingSpace(new ParkingSpaceId(Guid.NewGuid()), car);
+        var parkingLot = new ParkingLot([parkingSpace]);
+
+        var result = parkingLot.Park(VehicleType.Truck);
+        
+        result.Should().BeOfType<ParkingOutcome.NotCompatible>();
+    }   
+}
+
+public enum VehicleType
+{
+    Car = 0,
+    Truck = 1
+        
 }

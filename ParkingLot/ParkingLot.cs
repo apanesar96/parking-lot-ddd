@@ -1,27 +1,25 @@
 namespace ParkingLot;
 
-public class ParkingLot
+public class ParkingLot(List<ParkingSpace> parkingSpaces)
 {
-    private readonly Dictionary<ParkingSpaceId, ParkingStatus> _parkingSpaceLookup;
+    private readonly List<Ticket> _ticketsIssued = [];
 
-    public ParkingLot(List<ParkingSpaceId> spaceIds) =>
-        _parkingSpaceLookup = spaceIds.ToDictionary(k => k, v => ParkingStatus.Free);
-
-    public ParkingOutcome Park()
+    public ParkingOutcome Park(VehicleType vehicle)
     {
-        var spaceId = _parkingSpaceLookup
-            .FirstOrDefault(x => x.Value == ParkingStatus.Free)
-            .Key;
+        var availableParkingSpace = parkingSpaces
+            .Where(x => x.IsCompatible(vehicle))
+            .FirstOrDefault(x => !_ticketsIssued.Select(y => y.SpaceId)
+                .Contains(x.ParkingSpaceId));
 
-        if (spaceId is null)
+        if (availableParkingSpace is null)
         {
-            return new ParkingOutcome.ParkingLotFull();
+            return new ParkingOutcome.NotCompatible();
         }
-        
-        _parkingSpaceLookup[spaceId] = ParkingStatus.Occupied;
 
+        var ticket = new Ticket(availableParkingSpace.ParkingSpaceId);  
+        _ticketsIssued.Add(ticket);
 
-        return new ParkingOutcome.TicketIssued(new Ticket(spaceId));
+        return new ParkingOutcome.TicketIssued(ticket);
     }
 }
 
@@ -33,10 +31,10 @@ public abstract record ParkingOutcome
 {
     public record TicketIssued(Ticket Ticket) : ParkingOutcome;
 
-    public record ParkingLotFull : ParkingOutcome;
+    public record NotCompatible : ParkingOutcome;
 }
 
-internal enum ParkingStatus
+public enum ParkingStatus
 {
     Free = 0,
     Occupied = 1,
