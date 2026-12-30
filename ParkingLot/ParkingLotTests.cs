@@ -70,7 +70,36 @@ public class ParkingLotTests
         var result = parkingLot.Park(VehicleType.Truck);
         
         result.Should().BeOfType<ParkingOutcome.NotCompatible>();
-    }   
+    }
+
+    [Test]
+    public void GivenAVehicleIsParked_WhenGoingToExitWithTicket_TheParkingSpaceIsAvailable()
+    {
+        var car = VehicleType.Car;
+        var parkingSpace = new ParkingSpace(new ParkingSpaceId(Guid.NewGuid()), car);
+        var parkingLot = new ParkingLot([parkingSpace]);
+
+        var result = parkingLot.Park(car);
+        var ticket = result.As<ParkingOutcome.TicketIssued>().Ticket;
+        
+        parkingLot.Exit(ticket).Should().BeOfType<ExitOutcome.Exited>();
+        parkingLot.Park(car).Should().BeOfType<ParkingOutcome.TicketIssued>();
+    }
+
+    [Test]
+    public void GivenAVehicleHasExited_WhenTryingToReEnter_TicketIsRejected()
+    {
+        var car = VehicleType.Car;
+        var parkingSpace = new ParkingSpace(new ParkingSpaceId(Guid.NewGuid()), car);
+        var parkingLot = new ParkingLot([parkingSpace]);
+        
+        var result = parkingLot.Park(car);
+        var ticket = result.As<ParkingOutcome.TicketIssued>().Ticket;
+        
+        parkingLot.Exit(ticket);
+        parkingLot.Exit(ticket).Should().BeOfType<ExitOutcome.TicketRejected>();
+    }
+    
 }
 
 public enum VehicleType
